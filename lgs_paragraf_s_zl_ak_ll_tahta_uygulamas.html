@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LGS Paragraf Sözlüğü — Akıllı Tahta Uygulaması</title>
+  <style>
+    /* ==========================================================================
+       TASARIM SİSTEMİ & RENK DEĞİŞKENLERİ (ÇEVRİMDIŞI SAF CSS)
+       ========================================================================== */
+    :root[data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #151f32;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --bg-elevated: #28364f;
+      --bg-overlay: rgba(8, 13, 25, 0.82);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --accent-primary: #6366f1;
+      --accent-primary-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-text: #fcd34d;
+
+      --emerald: #10b981;
+      --emerald-strong: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --emerald-border: #10b981;
+      --emerald-text: #6ee7b7;
+
+      --coral: #f43f5e;
+      --coral-strong: #e11d48;
+      --coral-soft: rgba(244, 63, 94, 0.18);
+      --coral-border: #f43f5e;
+      --coral-text: #fda4af;
+
+      --team-a: #38bdf8;
+      --team-a-soft: rgba(56, 189, 248, 0.16);
+      --team-b: #c084fc;
+      --team-b-soft: rgba(192, 132, 252, 0.16);
+
+      --shadow-card: 0 14px 34px -8px rgba(0, 0, 0, 0.48);
+      --shadow-btn: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    :root[data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-elevated: #e2e8f0;
+      --bg-overlay: rgba(15, 23, 42, 0.6);
+
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #3730a3;
+
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+
+      --emerald: #059669;
+      --emerald-strong: #047857;
+      --emerald-soft: #d1fae5;
+      --emerald-border: #059669;
+      --emerald-text: #065f46;
+
+      --coral: #e11d48;
+      --coral-strong: #be123c;
+      --coral-soft: #ffe4e6;
+      --coral-border: #e11d48;
+      --coral-text: #9f1239;
+
+      --team-a: #0284c7;
+      --team-a-soft: #e0f2fe;
+      --team-b: #9333ea;
+      --team-b-soft: #f3e8ff;
+
+      --shadow-card: 0 12px 30px -6px rgba(15, 23, 42, 0.1);
+      --shadow-btn: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       TEMEL SIFIRLAMA VE TAM EKRAN AKILLI TAHTA DÜZENİ
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, select {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    /* Ana kapsayıcı: 100vh tek bakış düzeni */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      padding: clamp(8px, 1.2vh, 16px) clamp(12px, 1.8vw, 28px);
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    /* ==========================================================================
+       ÜST BAR (HEADER)
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(8px, 1vh, 12px) clamp(12px, 1.4vw, 20px);
+      box-shadow: var(--shadow-btn);
+      flex-shrink: 0;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .category-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .category-select {
+      appearance: none;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 36px 8px 14px;
+      font-size: clamp(0.88rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .category-select:focus {
+      outline: 2px solid var(--accent-primary);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    /* Orta Durum & Skor Rozetleri */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      white-space: nowrap;
+    }
+
+    .pill-progress {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .pill-correct {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-wrong {
+      background: var(--coral-soft);
+      color: var(--coral-text);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    /* Grup Yarışı Skor Gösterimi */
+    .team-scoreboard {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-scoreboard.active {
+      display: inline-flex;
+    }
+
+    .team-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.08vw, 1.08rem);
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .team-badge.team-a {
+      background: var(--team-a-soft);
+      color: var(--team-a);
+    }
+
+    .team-badge.team-b {
+      background: var(--team-b-soft);
+      color: var(--team-b);
+    }
+
+    .team-badge.current-turn {
+      border-color: currentColor;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .turn-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.25;
+    }
+
+    .team-badge.current-turn .turn-dot {
+      opacity: 1;
+      animation: pulseDot 1.3s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.4); }
+    }
+
+    /* Sağ Araç Butonları */
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      min-width: 42px;
+      padding: 0 11px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: clamp(0.84rem, 0.96vw, 0.96rem);
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.active-toggle {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-label-hide {
+      display: inline;
+    }
+
+    /* İnce İlerleme Çubuğu */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-surface);
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary), #8b5cf6, var(--emerald));
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       ANA SAHNE (MAIN STAGE)
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(10px, 1.4vh, 16px);
+    }
+
+    /* 1. ÜSTTE DEV KELİME KARTI */
+    .word-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: clamp(14px, 2.2vh, 28px) clamp(18px, 2.5vw, 36px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .word-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-primary), #a855f7, var(--amber));
+    }
+
+    .word-card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: clamp(4px, 0.8vh, 12px);
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.05vw, 1.05rem);
+      letter-spacing: 0.02em;
+    }
+
+    .hint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 15px;
+      border-radius: 99px;
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      transition: all 0.2s ease;
+    }
+
+    .hint-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .hint-btn.revealed {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .word-main-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1vh, 12px);
+      my: auto;
+    }
+
+    .word-title {
+      font-size: clamp(2.4rem, 5.4vw, 4.9rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .word-sub {
+      font-size: clamp(0.95rem, 1.25vw, 1.25rem);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Cümle İpucu Kutusu (Seçim öncesi isteğe bağlı açılır) */
+    .hint-box {
+      display: none;
+      margin-top: clamp(8px, 1.2vh, 14px);
+      padding: clamp(8px, 1.1vh, 13px) clamp(14px, 1.8vw, 24px);
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1.5px dashed rgba(245, 158, 11, 0.5);
+      color: var(--text-primary);
+      font-size: clamp(1.02rem, 1.45vw, 1.45rem);
+      font-weight: 600;
+      line-height: 1.4;
+      max-width: 92%;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .highlight-word {
+      color: var(--amber);
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 2. ALTTA İKİ DEV ŞIK KARTI */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 1.8vw, 24px);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.6vw, 24px);
+      padding: clamp(16px, 2.2vh, 28px) clamp(18px, 2vw, 30px);
+      border-radius: 22px;
+      background: var(--bg-card);
+      border: 3px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .option-letter {
+      width: clamp(52px, 4.6vw, 72px);
+      height: clamp(52px, 4.6vw, 72px);
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 2px solid rgba(99, 102, 241, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .option-text {
+      font-size: clamp(1.22rem, 1.95vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .option-status-icon {
+      width: clamp(34px, 2.8vw, 44px);
+      height: clamp(34px, 2.8vw, 44px);
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Doğru Şık Durumu (Zümrüt Yeşili) */
+    .option-card.is-correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    }
+
+    .option-card.is-correct .option-letter {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .option-card.is-correct .option-status-icon {
+      display: grid;
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* Yanlış Seçilen Şık Durumu (Mercan Kırmızısı) */
+    .option-card.is-wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.2);
+    }
+
+    .option-card.is-wrong .option-letter {
+      background: var(--coral);
+      color: #ffffff;
+      border-color: var(--coral);
+    }
+
+    .option-card.is-wrong .option-status-icon {
+      display: grid;
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    /* Seçilmeyen Yanlış Şık Soluklaşması */
+    .option-card.is-dimmed {
+      opacity: 0.48;
+    }
+
+    /* 3. SEÇİM SONRASI ÇELDİRİCİ TUZAĞI & ÖRNEK CÜMLE KUTUSU */
+    .feedback-panel {
+      display: none;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 18px;
+      padding: clamp(10px, 1.4vh, 16px) clamp(14px, 1.8vw, 24px);
+      box-shadow: var(--shadow-btn);
+      flex-shrink: 0;
+      animation: fadeSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .feedback-panel.visible {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 1.6vw, 22px);
+      align-items: center;
+    }
+
+    .feedback-Panel-correct {
+      border-color: var(--emerald-border);
+    }
+
+    .feedback-Panel-wrong {
+      border-color: var(--coral-border);
+    }
+
+    .feedback-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .feedback-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: clamp(0.76rem, 0.92vw, 0.92rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tag-trap {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+    }
+
+    .tag-example {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .feedback-content {
+      font-size: clamp(0.95rem, 1.22vw, 1.25rem);
+      font-weight: 650;
+      line-height: 1.38;
+      color: var(--text-primary);
+    }
+
+    .feedback-example-text {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       ALT KONTROL ÇUBUĞU (FOOTER NAV)
+       ========================================================================== */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: clamp(11px, 1.5vh, 16px) clamp(20px, 2.4vw, 34px);
+      border-radius: 16px;
+      font-size: clamp(1rem, 1.3vw, 1.3rem);
+      font-weight: 800;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-prev {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.4;
+    }
+
+    .keyboard-hint {
+      font-size: clamp(0.8rem, 0.95vw, 0.95rem);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 0.85em;
+      margin: 0 2px;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--accent-primary), #7c3aed);
+      color: #ffffff;
+      min-width: clamp(190px, 20vw, 280px);
+    }
+
+    .btn-next:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-next.pulse-ready {
+      animation: nextPulse 1.6s infinite;
+    }
+
+    @keyframes nextPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       KELİME LİSTESİ ÇEKMECESİ / MODAL VE BİTİŞ EKRANI
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .modal-window {
+      width: min(1120px, 96vw);
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+      font-weight: 900;
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Kelime Listesi Izgarası */
+    .word-jump-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .word-jump-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      text-align: left;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: all 0.16s ease;
+    }
+
+    .word-jump-btn:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .word-jump-btn.current {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .word-jump-btn.answered-ok {
+      border-color: var(--emerald-border);
+    }
+
+    .word-jump-btn.answered-fail {
+      border-color: var(--coral-border);
+    }
+
+    .jump-num {
+      font-size: 0.82rem;
+      opacity: 0.65;
+      margin-right: 7px;
+    }
+
+    /* BİTİŞ EKRANI ÖZEL */
+    .summary-screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: clamp(18px, 2.6vh, 32px);
+      box-shadow: var(--shadow-card);
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .summary-screen.active {
+      display: flex;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .summary-kpis {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-box {
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+      font-weight: 900;
+    }
+
+    .kpi-lbl {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .winner-banner {
+      display: none;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1.5px solid var(--accent-primary);
+      font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+      font-weight: 900;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .winner-banner.visible {
+      display: inline-flex;
+    }
+
+    .mistakes-list-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .mistakes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .mistake-item {
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: var(--bg-surface);
+      border-left: 5px solid var(--coral);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mistake-word {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--coral-text);
+    }
+
+    .mistake-meaning {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .action-btn-secondary {
+      background: var(--coral-soft);
+      color: var(--coral-text);
+      border: 1.5px solid var(--coral-border);
+    }
+
+    /* ==========================================================================
+       DUYARLI EKRAN / DAR EKRAN UYARLAMA
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .feedback-panel.visible {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .btn-label-hide {
+        display: none;
+      }
+      .keyboard-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== ÜST BAR ==================== -->
+    <header class="topbar">
+      <!-- Sol: Başlık ve Kategori Seçici -->
+      <div class="brand-area">
+        <div class="brand-logo">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M8 7h6"/><path d="M8 11h8"/>
+            </svg>
+          </div>
+          <span>LGS Paragraf Sözlüğü</span>
+        </div>
+
+        <div class="category-select-wrap">
+          <select id="categorySelect" class="category-select" aria-label="Kategori Filtresi">
+            <option value="all">Tümü (30 Sözcük)</option>
+            <option value="1">Düşünce Eylemleri (10)</option>
+            <option value="2">Anlatım Nitelikleri (10)</option>
+            <option value="3">Soyut Kavramlar (10)</option>
+          </select>
+          <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Orta: İlerleme, Doğru/Yanlış ve Grup Yarışı Skorları -->
+      <div class="stats-bar">
+        <div class="pill pill-progress" title="İlerleme">
+          <span id="progressText">1 / 30</span>
+        </div>
+        <div class="pill pill-correct" title="Doğru Sayısı">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="correctCount">0</span>
+        </div>
+        <div class="pill pill-wrong" title="Yanlış Sayısı">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span id="wrongCount">0</span>
+        </div>
+
+        <!-- Opsiyonel Grup Yarışı Skor Tabelası -->
+        <div id="teamScoreboard" class="team-scoreboard" title="Sırayı değiştirmek için grup adına dokunabilirsiniz">
+          <button type="button" id="teamABadge" class="team-badge team-a current-turn">
+            <span class="turn-dot"></span>
+            <span>GRUP A: <strong id="teamAScore">0</strong></span>
+          </button>
+          <button type="button" id="teamBBadge" class="team-badge team-b">
+            <span class="turn-dot"></span>
+            <span>GRUP B: <strong id="teamBScore">0</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sağ: Akıllı Tahta Araçları -->
+      <div class="toolbar-actions">
+        <button type="button" id="btnTeamMode" class="icon-btn" title="Grup Yarışı Modunu Aç / Kapat">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span class="btn-label-hide">Grup Yarışı</span>
+        </button>
+
+        <button type="button" id="btnWordList" class="icon-btn" title="30 Kelime Listesi">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span class="btn-label-hide">Liste</span>
+        </button>
+
+        <button type="button" id="btnShuffle" class="icon-btn" title="Sözcükleri Karıştır ve Baştan Başla">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+          <span class="btn-label-hide">Karıştır</span>
+        </button>
+
+        <button type="button" id="btnSound" class="icon-btn active-toggle" title="Ses Efektlerini Aç / Kapat">
+          <svg id="iconSoundOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btnTheme" class="icon-btn" title="Gece / Gündüz Tahta Modu">
+          <svg id="iconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="iconMoon" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btnFullscreen" class="icon-btn" title="Tam Ekran Modu">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- İlerleme Çubuğu -->
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- ==================== ANA SORU SAHNESİ ==================== -->
+    <main id="quizStage" class="stage">
+      <!-- 1. Üstte Büyük Sözcük Kartı -->
+      <section class="word-card" aria-live="polite">
+        <div class="word-card-header">
+          <span id="categoryBadge" class="category-badge">Soru Kökü ve Düşünce Eylemleri</span>
+          <button type="button" id="btnHint" class="hint-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+            </svg>
+            <span id="hintBtnText">Cümle İpucu Göster</span>
+          </button>
+        </div>
+
+        <div class="word-main-wrap">
+          <h1 id="wordTitle" class="word-title">Kanıksamak</h1>
+          <p class="word-sub">Bu sözcüğün LGS paragraf sorularındaki doğru anlamı hangisidir?</p>
+          <div id="hintBox" class="hint-box"></div>
+        </div>
+      </section>
+
+      <!-- 2. Altta İki Dev Şık Kartı -->
+      <section class="options-grid" aria-label="Seçenekler">
+        <button type="button" id="optionA" class="option-card" data-choice="0">
+          <span class="option-letter">A</span>
+          <span id="optionAText" class="option-text"></span>
+          <span id="optionAIcon" class="option-status-icon"></span>
+        </button>
+
+        <button type="button" id="optionB" class="option-card" data-choice="1">
+          <span class="option-letter">B</span>
+          <span id="optionBText" class="option-text"></span>
+          <span id="optionBIcon" class="option-status-icon"></span>
+        </button>
+      </section>
+
+      <!-- 3. Seçim Sonrası Çeldirici Tuzağı & Örnek Cümle Kutusu -->
+      <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+        <div class="feedback-block">
+          <span class="feedback-tag tag-trap">Çeldirici Tuzağı</span>
+          <p id="feedbackNote" class="feedback-content"></p>
+        </div>
+        <div class="feedback-block">
+          <span class="feedback-tag tag-example">Örnek Cümle</span>
+          <p id="feedbackExample" class="feedback-content feedback-example-text"></p>
+        </div>
+      </section>
+
+      <!-- 4. Alt Gezinme Çubuğu -->
+      <footer class="bottom-bar">
+        <button type="button" id="btnPrev" class="nav-btn btn-prev">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Önceki</span>
+        </button>
+
+        <div class="keyboard-hint">
+          Kısayollar: <span class="kbd">A</span> / <span class="kbd">B</span> veya <span class="kbd">1</span> / <span class="kbd">2</span> Seçim &nbsp;•&nbsp; <span class="kbd">←</span> <span class="kbd">→</span> Geçiş &nbsp;•&nbsp; <span class="kbd">İ</span> İpucu
+        </div>
+
+        <button type="button" id="btnNext" class="nav-btn btn-next">
+          <span id="btnNextText">Sonraki Sözcük</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </footer>
+    </main>
+
+    <!-- ==================== BİTİŞ / ÖZET EKRANI ==================== -->
+    <section id="summaryScreen" class="summary-screen">
+      <div class="summary-header">
+        <div>
+          <h2 style="font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 900;">Tur Tamamlandı!</h2>
+          <p id="summarySubtitle" style="color: var(--text-muted); font-weight: 600; margin-top: 4px;">LGS Paragraf Sözlüğü çalışma özeti</p>
+        </div>
+
+        <div id="winnerBanner" class="winner-banner"></div>
+
+        <div class="summary-kpis">
+          <div class="kpi-box">
+            <div id="sumCorrect" class="kpi-val" style="color: var(--emerald);">0</div>
+            <div class="kpi-lbl">Doğru</div>
+          </div>
+          <div class="kpi-box">
+            <div id="sumWrong" class="kpi-val" style="color: var(--coral);">0</div>
+            <div class="kpi-lbl">Yanlış</div>
+          </div>
+          <div class="kpi-box">
+            <div id="sumRate" class="kpi-val" style="color: var(--accent-primary);">%0</div>
+            <div class="kpi-lbl">Başarı Oranı</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mistakes-list-wrap">
+        <h3 id="mistakesHeading" style="font-size: 1.12rem; font-weight: 800; margin-bottom: 12px; color: var(--text-secondary);">
+          Tekrar Edilmesi Önerilen Sözcükler
+        </h3>
+        <div id="mistakesGrid" class="mistakes-grid"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button type="button" id="btnRetryWrong" class="nav-btn action-btn-secondary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          <span>Sadece Yanlışları Tekrarla</span>
+        </button>
+
+        <button type="button" id="btnRestartAll" class="nav-btn btn-next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <span>Tümünü Karıştır ve Baştan Başla</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 30 KELİME LİSTESİ MODALI ==================== -->
+  <div id="wordListModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Kelime Listesi — Doğrudan Geçiş</h2>
+        <button type="button" id="btnCloseModal" class="icon-btn" aria-label="Kapat">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="wordJumpGrid" class="word-jump-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       30 NİŞ LGS SÖZCÜĞÜ VERİ SETİ (EKSİKSİZ & PARANTEZ KOPYASIZ ŞIKLAR)
+       ========================================================================== */
+    const WORDS_DATA = [
+      // Kategori 1: Soru Kökü ve Düşünce Eylemleri
+      {
+        id: 1,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Kanıksamak",
+        stem: "kanıksa",
+        correct: "Çok tekrarlanan bir duruma alışıp tepkisizleşmek",
+        distractor: "Bir düşünceyi kanıtlarıyla ispatlamak",
+        note: "Ses benzerliği yüzünden 'kanıtlamak' ile karıştırılır.",
+        example: "Şehrin uğultusunu zamanla kanıksamış, artık sesleri duymaz olmuştu."
+      },
+      {
+        id: 2,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Yadsımak",
+        stem: "yadsı",
+        correct: "Var olan bir gerçeği yok saymak, inkâr etmek",
+        distractor: "Alışılmadık bir durumu tuhaf karşılamak",
+        note: "Diğer şık 'yadırgamak' sözcüğünün anlamıdır.",
+        example: "Sanatçının öykücülüğümüze yaptığı katkıları kimse yadsıyamaz."
+      },
+      {
+        id: 3,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Öykünmek",
+        stem: "öykün",
+        correct: "Başka bir sanatçıyı veya üslubu taklit etmek",
+        distractor: "Yaşanmış bir olayı hikâyeleştirerek anlatmak",
+        note: "Kökündeki 'öykü' sözcüğü yanıltıcıdır; anlamı 'özenmek, taklit etmek'tir.",
+        example: "Genç yazar ilk eserlerinde ustalarına öykünmekten kurtulamamıştır."
+      },
+      {
+        id: 4,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Azımsamak",
+        stem: "azımsa",
+        correct: "Bir şeyi miktar veya sayıca beklenenden az bulmak",
+        distractor: "Bir kişiyi veya emeği değer vermeyip hor görmek",
+        note: "Diğer şık 'küçümsemek'tir (nitelik/değer). Azımsamak yalnızca miktar/sayı içindir.",
+        example: "Toplantıya katılanların sayısını azımsayınca etkinliği ertelediler."
+      },
+      {
+        id: 5,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Özümsemek",
+        stem: "özümse",
+        correct: "Bilgiyi sindirip kendi düşüncesine katmak, içselleştirmek",
+        distractor: "Bir metni ana hatlarıyla kısaltarak aktarmak",
+        note: "Diğer şık 'özetlemek'tir. Özümsemek, bilgiyi tam kavrayıp benimsemektir.",
+        example: "Okuduğu kaynakları özümsemeden kendi cümleleriyle yeniden üretemez."
+      },
+      {
+        id: 6,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Dikte Etmek",
+        stem: "dikte et",
+        correct: "Bir düşünceyi zorla kabul ettirmeye çalışmak",
+        distractor: "Bir konuyu örneklerle ayrıntılı biçimde açıklamak",
+        note: "LGS metinlerinde sıkça 'okura kendi doğrusunu dikte etmeyen yazar' bağlamında geçer.",
+        example: "Deneme yazarı fikirlerini okura dikte etmez, onunla sohbet eder."
+      },
+      {
+        id: 7,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Bağdaşmak",
+        stem: "bağdaş",
+        correct: "Birbiriyle uyuşmak, çelişmeden uyum göstermek",
+        distractor: "Bir görüşe sorgulamadan sıkı sıkıya bağlanmak",
+        note: "'Bağnazlık' ile karıştırılmamalıdır; iki durumun birbiriyle uyumlu olmasıdır.",
+        example: "Sergilediği bu tutum, savunduğu bilimsel ilkelerle bağdaşmıyor."
+      },
+      {
+        id: 8,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Çıkarım",
+        stem: "çıkarım",
+        correct: "Eldeki ipuçlarından hareketle yeni bir yargıya ulaşma",
+        distractor: "Gerçekleşmemiş bir durumu olmuş gibi kabul etme",
+        note: "Diğer şık 'varsayım'dır. Çıkarımda mevcut verilerden mantıksal sonuç çıkarılır.",
+        example: "Yazarın son dönem şiirlerindeki karamsarlıktan yorulduğu çıkarımını yapabiliriz."
+      },
+      {
+        id: 9,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Öngörü",
+        stem: "öngörü",
+        correct: "Bir işin ilerisini kestirme, sonucunu önceden sezme",
+        distractor: "Bir kişi veya olay hakkında peşin hüküm verme",
+        note: "Diğer şık 'önyargı'dır. Öngörü, veriye ve sezgiye dayalı ileri görüşlülüktür.",
+        example: "İklim bilimcilerin yıllar önce yaptığı öngörüler bugün tek tek gerçekleşiyor."
+      },
+      {
+        id: 10,
+        catId: "1",
+        category: "Soru Kökü ve Düşünce Eylemleri",
+        word: "Kestirim",
+        stem: "kestirim",
+        correct: "Verilere veya sezgilere dayanarak yapılan tahmin",
+        distractor: "Bir konuyu dolandırmadan en kısa yoldan anlatma",
+        note: "'Kestirme yol' ifadesiyle karıştırılır; metinlerde 'tahmin, öngörü' anlamındadır.",
+        example: "Mevcut bulgular, kazı alanının tarihine ilişkin kestirimde bulunmamızı sağlıyor."
+      },
+
+      // Kategori 2: Metin ve Anlatım Nitelikleri
+      {
+        id: 11,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Biçem",
+        stem: "biçem",
+        correct: "Yazarın dili kullanma tarzı, nasıl anlattığı",
+        distractor: "Eserde ele alınan konu ve mesaj, ne anlattığı",
+        note: "Biçem = Üslup ('Nasıl anlatıyor?'). Diğer şık ise 'içerik'tir ('Ne anlatıyor?').",
+        example: "Sanatçıyı çağdaşlarından ayıran asıl güç, kendine özgü şiirsel biçemidir."
+      },
+      {
+        id: 12,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Ağdalı",
+        stem: "ağdalı",
+        correct: "Bilinmeyen söz ve sanatlarla yüklü, anlaşılması güç",
+        distractor: "Duygusal yönü ağır basan, dokunaklı anlatım",
+        note: "'Ağıt' sözcüğüyle ilgisi yoktur; ağır, süslü ve karmaşık dil demektir.",
+        example: "Ağdalı dilini bırakıp halkın konuştuğu Türkçeye yönelince okur kitlesi genişledi."
+      },
+      {
+        id: 13,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Duruluk",
+        stem: "duruluk",
+        correct: "Anlatımda gereksiz sözcüklere yer vermeme",
+        distractor: "Söz sanatlarından uzak, süssüz dil kullanma",
+        note: "Diğer şık 'yalınlık'tır. Duruluk, cümlede gereksiz veya eş anlamlı sözcük olmamasıdır.",
+        example: "Cümlelerindeki gereksiz sıfatları atarak metne eşsiz bir duruluk kazandırdı."
+      },
+      {
+        id: 14,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Yalın Kat",
+        stem: "yalın kat",
+        correct: "Derinliği ve anlam katmanı olmayan, yüzeysel",
+        distractor: "Gösterişten uzak, sade ve etkileyici anlatım",
+        note: "Olumlu bir özellik olan 'yalınlık' ile karıştırılır; 'yalın kat' tek katlı ve sığ demektir.",
+        example: "Karakterlerin iç dünyasını yansıtmayan yalın kat bir roman olmaktan öteye gidememiş."
+      },
+      {
+        id: 15,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Çalakalem",
+        stem: "çalakalem",
+        correct: "Özen göstermeden, gelişigüzel ve üstünkörü yazılmış",
+        distractor: "Usta bir kalemden çıkmış, bir solukta okunan",
+        note: "Üzerinde çalışılmadan, aceleyle yazılan metinleri niteler.",
+        example: "Derginin son sayısındaki makale, çalakalem yazılmış izlenimi uyandırıyor."
+      },
+      {
+        id: 16,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Basmakalıp",
+        stem: "basmakalıp",
+        correct: "Özgünlüğü olmayan, bilineni tekrarlayan, klişe",
+        distractor: "Dil bilgisi kurallarına eksiksiz uyan",
+        note: "Yeni bir bakış sunmayan, kalıplaşmış ifadeleri tekrarlayan anlatımdır.",
+        example: "Basmakalıp benzetmelerden sıyrılıp kendine has imgeler kurmayı başarmış."
+      },
+      {
+        id: 17,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Tekdüze",
+        stem: "tekdüze",
+        correct: "Değişiklik göstermeyen, yeknesak, monoton",
+        distractor: "Yalnızca tek bir ana düşünceye odaklanan",
+        note: "Anlatımda canlılığın ve ritim değişikliğinin olmaması durumudur.",
+        example: "Konuşmacının tekdüze ses tonu dinleyicilerin dikkatini dağıttı."
+      },
+      {
+        id: 18,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Banal",
+        stem: "banal",
+        correct: "Çok kullanılmaktan sıradanlaşmış, bayağı",
+        distractor: "Halkın günlük diline uzak, seçkin",
+        note: "Yaratıcılıktan uzak, sıradanlaşmış konu veya ifadeler için kullanılır.",
+        example: "Sinemada defalarca işlenmiş banal bir konuyu bambaşka bir kurguyla canlandırmış."
+      },
+      {
+        id: 19,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Didaktik",
+        stem: "didaktik",
+        correct: "Bilgi verme, ders veya öğüt çıkarma amacı taşıyan",
+        distractor: "Okurun duygularını coşkulu biçimde harekete geçiren",
+        note: "Öğretici nitelik taşır; diğer şık ise 'lirik (coşkulu)' anlatımdır.",
+        example: "Fabl türündeki eserler, sonunda ders vermeyi amaçlayan didaktik metinlerdir."
+      },
+      {
+        id: 20,
+        catId: "2",
+        category: "Metin ve Anlatım Nitelikleri",
+        word: "Doğaçlama",
+        stem: "doğaçlama",
+        correct: "Önceden hazırlık yapmadan, metne bağlı kalmaksızın",
+        distractor: "Doğayı ve dış dünyayı olduğu gibi betimleyerek",
+        note: "Kökündeki 'doğa' sözcüğü çeldiricidir; 'o anda içinden geldiği gibi' demektir.",
+        example: "Geleneksel orta oyununda oyuncular yazılı bir metin olmadan doğaçlama konuşurdu."
+      },
+
+      // Kategori 3: Soyut Kavramlar ve Anlam İncelikleri
+      {
+        id: 21,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Devingen",
+        stem: "devingen",
+        correct: "Sürekli hareket, değişim ve canlılık gösteren",
+        distractor: "Düzenli aralıklarla kendini tekrar eden",
+        note: "'Durağan' sözcüğünün karşıtıdır; dinamik ve hareketli yapı demektir.",
+        example: "Dil, toplumun ihtiyaçlarıyla birlikte her gün yenilenen devingen bir varlıktır."
+      },
+      {
+        id: 22,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Durağan",
+        stem: "durağan",
+        correct: "Hareketsiz, olay akışı yavaş ve gelişim göstermeyen",
+        distractor: "Yıllar geçse de değerini yitirmeyen",
+        note: "Statik, değişime kapalı veya olay örgüsü ağır ilerleyen durumları anlatır.",
+        example: "Romanın ilk yüz sayfasındaki durağan akış, ikinci bölümde yerini heyecana bırakıyor."
+      },
+      {
+        id: 23,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Dingin",
+        stem: "dingin",
+        correct: "Sakin, durgun, telaşsız",
+        distractor: "Düşünsel açıdan sığ ve yetersiz",
+        note: "Huzurlu, çalkantısız ortam veya ruh hâli için kullanılır.",
+        example: "Kasabanın dingin atmosferi, şehrin karmaşasından kaçan yazara iyi gelmişti."
+      },
+      {
+        id: 24,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "İkircikli",
+        stem: "ikircikli",
+        correct: "Kararsız, kuşkulu, iki seçenek arasında bocalayan",
+        distractor: "İkiyüzlü, içten pazarlıklı davranan",
+        note: "'İkiyüzlü' ile sık karıştırılır; doğrusu 'tereddütlü, şüpheli, kararsız' demektir.",
+        example: "Teklifi kabul edip etmeme konusundaki ikircikli tavrı gözlerden kaçmadı."
+      },
+      {
+        id: 25,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Çetrefilli",
+        stem: "çetrefilli",
+        correct: "Karışık yapısı nedeniyle anlaşılması veya çözülmesi güç",
+        distractor: "Çok yönlü ve zengin çağrışımlı",
+        note: "İçinden çıkılması zor, karmaşık meseleler için kullanılır.",
+        example: "Bilim insanları bu çetrefilli problemi çözmek için disiplinler arası çalıştı."
+      },
+      {
+        id: 26,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "İmge",
+        stem: "imge",
+        correct: "Dış dünyanın zihinde yeniden tasarlanan çağrışımsal hayali",
+        distractor: "Metinde doğrudan bilgi veren nesnel terim",
+        note: "Edebiyatta gerçekliğin sanatçının hayal gücündeki özgün izdüşümüdür.",
+        example: "Şair, 'akşamın kanayan yarası' imgesiyle gün batımını bambaşka bir boyuta taşımış."
+      },
+      {
+        id: 27,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "İroni",
+        stem: "ironi",
+        correct: "Söylenenin tersini kastederek ince biçimde alay etme",
+        distractor: "Bir durumu olduğundan çok daha büyük gösterme",
+        note: "Diğer şık 'abartma (mübalağa)' sanatına aittir.",
+        example: "Yazar, modern insanın tüketim tutkusunu keskin bir ironiyle eleştiriyor."
+      },
+      {
+        id: 28,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Kalıcılık",
+        stem: "kalıcılı",
+        correct: "Eserin yazıldığı çağdan sonra da okunmaya devam etmesi",
+        distractor: "Eserin aynı dönemde tüm insanlığa hitap etmesi",
+        note: "Diğer şık 'evrensellik'tir (insanlık boyutu); kalıcılık ise zamana direnmektir.",
+        example: "Yüzyıllar önce yazılmasına rağmen bugün hâlâ ilgiyle okunması kalıcılığının kanıtıdır."
+      },
+      {
+        id: 29,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Güdüm",
+        stem: "güdüm",
+        correct: "Başka bir gücün veya anlayışın yönlendirmesi altında olma",
+        distractor: "Kendi ilkeleri doğrultusunda özgün bir yol açma",
+        note: "Bağımsız hareket edememe, bir görüşün etkisinde kalma durumudur.",
+        example: "Gerçek sanat, hiçbir düşüncenin güdümüne girmeden özgürce üretildiğinde gelişir."
+      },
+      {
+        id: 30,
+        catId: "3",
+        category: "Soyut Kavramlar ve Anlam İncelikleri",
+        word: "Göreli",
+        stem: "göreli",
+        correct: "Kişiden kişiye veya koşullara göre değişebilen",
+        distractor: "Herkes için aynı olan, kesin ve mutlak",
+        note: "'Göreceli / izafi' ile aynı anlamdadır; öznel bakışa göre değişir.",
+        example: "Güzellik kavramı toplumdan topluma farklılık gösteren göreli bir niteliktir."
+      }
+    ];
+
+    /* ==========================================================================
+       WEB AUDIO API — ÇEVRİMDIŞI YUMUŞAK SES EFEKTLERİ
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playCorrect() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 ferah akor
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.065);
+            osc.stop(now + idx * 0.065 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      playWrong() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [310, 245];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.26);
+          });
+        } catch (e) {}
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ==========================================================================
+       UYGULAMA DURUM YÖNETİMİ (STATE)
+       ========================================================================== */
+    const state = {
+      deck: [],              // Aktif soru destesi (her öğede rastgele doğru şık konumu)
+      currentIndex: 0,       // Aktif kart indeksi
+      answers: {},           // wordId -> { chosenIndex, isCorrect }
+      hintShown: false,
+      teamMode: false,
+      currentTeam: "A",      // "A" veya "B"
+      teamScores: { A: 0, B: 0 },
+      inSummary: false
+    };
+
+    const SVG_CHECK = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const SVG_CROSS = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+    /* ==========================================================================
+       DOM ELEMANLARI
+       ========================================================================== */
+    const el = {
+      categorySelect: document.getElementById("categorySelect"),
+      progressText: document.getElementById("progressText"),
+      progressFill: document.getElementById("progressFill"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+
+      btnTeamMode: document.getElementById("btnTeamMode"),
+      teamScoreboard: document.getElementById("teamScoreboard"),
+      teamABadge: document.getElementById("teamABadge"),
+      teamBBadge: document.getElementById("teamBBadge"),
+      teamAScore: document.getElementById("teamAScore"),
+      teamBScore: document.getElementById("teamBScore"),
+
+      btnWordList: document.getElementById("btnWordList"),
+      btnShuffle: document.getElementById("btnShuffle"),
+      btnSound: document.getElementById("btnSound"),
+      iconSoundOn: document.getElementById("iconSoundOn"),
+      iconSoundOff: document.getElementById("iconSoundOff"),
+      btnTheme: document.getElementById("btnTheme"),
+      iconSun: document.getElementById("iconSun"),
+      iconMoon: document.getElementById("iconMoon"),
+      btnFullscreen: document.getElementById("btnFullscreen"),
+
+      quizStage: document.getElementById("quizStage"),
+      categoryBadge: document.getElementById("categoryBadge"),
+      btnHint: document.getElementById("btnHint"),
+      hintBtnText: document.getElementById("hintBtnText"),
+      wordTitle: document.getElementById("wordTitle"),
+      hintBox: document.getElementById("hintBox"),
+
+      optionA: document.getElementById("optionA"),
+      optionB: document.getElementById("optionB"),
+      optionAText: document.getElementById("optionAText"),
+      optionBText: document.getElementById("optionBText"),
+      optionAIcon: document.getElementById("optionAIcon"),
+      optionBIcon: document.getElementById("optionBIcon"),
+
+      feedbackPanel: document.getElementById("feedbackPanel"),
+      feedbackNote: document.getElementById("feedbackNote"),
+      feedbackExample: document.getElementById("feedbackExample"),
+
+      btnPrev: document.getElementById("btnPrev"),
+      btnNext: document.getElementById("btnNext"),
+      btnNextText: document.getElementById("btnNextText"),
+
+      summaryScreen: document.getElementById("summaryScreen"),
+      summarySubtitle: document.getElementById("summarySubtitle"),
+      winnerBanner: document.getElementById("winnerBanner"),
+      sumCorrect: document.getElementById("sumCorrect"),
+      sumWrong: document.getElementById("sumWrong"),
+      sumRate: document.getElementById("sumRate"),
+      mistakesHeading: document.getElementById("mistakesHeading"),
+      mistakesGrid: document.getElementById("mistakesGrid"),
+      btnRetryWrong: document.getElementById("btnRetryWrong"),
+      btnRestartAll: document.getElementById("btnRestartAll"),
+
+      wordListModal: document.getElementById("wordListModal"),
+      btnCloseModal: document.getElementById("btnCloseModal"),
+      wordJumpGrid: document.getElementById("wordJumpGrid")
+    };
+
+    /* ==========================================================================
+       YARDIMCI FONKSİYONLAR
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Örnek cümlede hedef sözcüğü (ve çekimli halini) vurgulama
+    function highlightWordInSentence(sentence, stem) {
+      if (!stem) return `"${sentence}"`;
+      const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // Türkçe karakter uyumlu kelime içi eşleşme
+      const regex = new RegExp(`(${escaped}[a-zA-ZçğıöşüÇĞİÖŞÜ’']*)`, "gi");
+      return `"${sentence.replace(regex, '<span class="highlight-word">$1</span>')}"`;
+    }
+
+    // Verilen sözcük listesinden şıkları A/B rastgele dağıtılmış deste üretir
+    function buildDeck(items, shouldShuffleOrder = false) {
+      const source = shouldShuffleOrder ? shuffleArray(items) : [...items];
+      return source.map((item) => {
+        const correctPos = Math.random() < 0.5 ? 0 : 1;
+        const choices = correctPos === 0
+          ? [item.correct, item.distractor]
+          : [item.distractor, item.correct];
+        return {
+          ...item,
+          choices,
+          correctPos
+        };
+      });
+    }
+
+    /* ==========================================================================
+       DESTEYİ BAŞLATMA VE EKRANI ÇİZME
+       ========================================================================== */
+    function loadCategoryDeck(catValue, shuffleOrder = false) {
+      const filtered = catValue === "all"
+        ? WORDS_DATA
+        : WORDS_DATA.filter((w) => w.catId === catValue);
+
+      state.deck = buildDeck(filtered, shuffleOrder);
+      state.currentIndex = 0;
+      state.answers = {};
+      state.hintShown = false;
+      state.inSummary = false;
+      if (state.teamMode) {
+        state.teamScores = { A: 0, B: 0 };
+        state.currentTeam = "A";
+      }
+      showQuizStage();
+      renderCurrentCard();
+    }
+
+    function showQuizStage() {
+      state.inSummary = false;
+      el.summaryScreen.classList.remove("active");
+      el.quizStage.style.display = "flex";
+    }
+
+    function updateCountersUI() {
+      const total = state.deck.length;
+      let correct = 0;
+      let wrong = 0;
+      Object.values(state.answers).forEach((ans) => {
+        if (ans.isCorrect) correct++;
+        else wrong++;
+      });
+
+      el.progressText.textContent = `${state.currentIndex + 1} / ${total}`;
+      el.correctCount.textContent = correct;
+      el.wrongCount.textContent = wrong;
+
+      const answeredCount = Object.keys(state.answers).length;
+      const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+      el.progressFill.style.width = `${pct}%`;
+
+      // Grup yarışı göstergesi
+      el.teamAScore.textContent = state.teamScores.A;
+      el.teamBScore.textContent = state.teamScores.B;
+      el.teamABadge.classList.toggle("current-turn", state.currentTeam === "A");
+      el.teamBBadge.classList.toggle("current-turn", state.currentTeam === "B");
+    }
+
+    function renderCurrentCard() {
+      const card = state.deck[state.currentIndex];
+      if (!card) return;
+
+      const savedAnswer = state.answers[card.id];
+      state.hintShown = false;
+
+      // Üst kart bilgileri
+      el.categoryBadge.textContent = card.category;
+      el.wordTitle.textContent = card.word;
+
+      // İpucu sıfırla
+      el.hintBox.classList.remove("visible");
+      el.hintBox.innerHTML = highlightWordInSentence(card.example, card.stem);
+      el.btnHint.classList.remove("revealed");
+      el.hintBtnText.textContent = "Cümle İpucu Göster";
+      el.btnHint.style.visibility = savedAnswer ? "hidden" : "visible";
+
+      // Şıkları yerleştir
+      el.optionAText.textContent = card.choices[0];
+      el.optionBText.textContent = card.choices[1];
+
+      const optionEls = [el.optionA, el.optionB];
+      const iconEls = [el.optionAIcon, el.optionBIcon];
+
+      optionEls.forEach((btn, idx) => {
+        btn.classList.remove("is-correct", "is-wrong", "is-dimmed");
+        btn.disabled = Boolean(savedAnswer);
+        iconEls[idx].innerHTML = "";
+      });
+
+      // Eğer daha önce cevaplanmışsa durumu geri yükle
+      if (savedAnswer) {
+        applyOptionVisualState(card, savedAnswer.chosenIndex);
+        showFeedbackPanel(card, savedAnswer.isCorrect);
+      } else {
+        el.feedbackPanel.classList.remove("visible", "feedback-Panel-correct", "feedback-Panel-wrong");
+      }
+
+      // Alt butonlar
+      el.btnPrev.disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === state.deck.length - 1;
+      el.btnNextText.textContent = isLast ? "Sonuçları Gör" : "Sonraki Sözcük";
+      el.btnNext.classList.toggle("pulse-ready", Boolean(savedAnswer));
+
+      updateCountersUI();
+    }
+
+    function applyOptionVisualState(card, chosenIndex) {
+      const optionEls = [el.optionA, el.optionB];
+      const iconEls = [el.optionAIcon, el.optionBIcon];
+
+      optionEls.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === card.correctPos) {
+          btn.classList.add("is-correct");
+          iconEls[idx].innerHTML = SVG_CHECK;
+        } else if (idx === chosenIndex && chosenIndex !== card.correctPos) {
+          btn.classList.add("is-wrong");
+          iconEls[idx].innerHTML = SVG_CROSS;
+        } else {
+          btn.classList.add("is-dimmed");
+        }
+      });
+    }
+
+    function showFeedbackPanel(card, isCorrect) {
+      el.feedbackNote.textContent = card.note;
+      el.feedbackExample.innerHTML = highlightWordInSentence(card.example, card.stem);
+      el.feedbackPanel.classList.remove("feedback-Panel-correct", "feedback-Panel-wrong");
+      el.feedbackPanel.classList.add("visible", isCorrect ? "feedback-Panel-correct" : "feedback-Panel-wrong");
+    }
+
+    /* ==========================================================================
+       ETKİLEŞİM İŞLEYİCİLERİ
+       ========================================================================== */
+    function handleSelectOption(choiceIdx) {
+      if (state.inSummary) return;
+      const card = state.deck[state.currentIndex];
+      if (!card || state.answers[card.id]) return;
+
+      const isCorrect = choiceIdx === card.correctPos;
+      state.answers[card.id] = { chosenIndex: choiceIdx, isCorrect };
+
+      // Ses geri bildirimi
+      if (isCorrect) sound.playCorrect();
+      else sound.playWrong();
+
+      // Grup yarışı açıksa puan yaz ve sırayı diğer gruba geçir
+      if (state.teamMode) {
+        if (isCorrect) {
+          state.teamScores[state.currentTeam]++;
+        }
+        state.currentTeam = state.currentTeam === "A" ? "B" : "A";
+      }
+
+      // İpucu açık idiyse alttaki tam kutuya geçtiği için gizle
+      el.hintBox.classList.remove("visible");
+      el.btnHint.style.visibility = "hidden";
+
+      applyOptionVisualState(card, choiceIdx);
+      showFeedbackPanel(card, isCorrect);
+      el.btnNext.classList.add("pulse-ready");
+      updateCountersUI();
+    }
+
+    function toggleHint() {
+      const card = state.deck[state.currentIndex];
+      if (!card || state.answers[card.id]) return;
+      state.hintShown = !state.hintShown;
+      el.hintBox.classList.toggle("visible", state.hintShown);
+      el.btnHint.classList.toggle("revealed", state.hintShown);
+      el.hintBtnText.textContent = state.hintShown ? "İpucunu Gizle" : "Cümle İpucu Göster";
+    }
+
+    function goNext() {
+      if (state.inSummary) return;
+      if (state.currentIndex < state.deck.length - 1) {
+        state.currentIndex++;
+        renderCurrentCard();
+      } else {
+        openSummaryScreen();
+      }
+    }
+
+    function goPrev() {
+      if (state.inSummary) {
+        showQuizStage();
+        renderCurrentCard();
+        return;
+      }
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderCurrentCard();
+      }
+    }
+
+    /* ==========================================================================
+       BİTİŞ / ÖZET EKRANI
+       ========================================================================== */
+    function openSummaryScreen() {
+      state.inSummary = true;
+      el.quizStage.style.display = "none";
+      el.summaryScreen.classList.add("active");
+
+      const total = state.deck.length;
+      let correct = 0;
+      let wrong = 0;
+      const wrongItems = [];
+
+      state.deck.forEach((item) => {
+        const ans = state.answers[item.id];
+        if (ans) {
+          if (ans.isCorrect) correct++;
+          else {
+            wrong++;
+            wrongItems.push(item);
+          }
+        } else {
+          // Cevaplanmadan geçilenleri de tekrar listesine dahil et
+          wrongItems.push(item);
+        }
+      });
+
+      const answeredTotal = correct + wrong;
+      const rate = answeredTotal > 0 ? Math.round((correct / answeredTotal) * 100) : 0;
+
+      el.sumCorrect.textContent = correct;
+      el.sumWrong.textContent = wrong;
+      el.sumRate.textContent = `%${rate}`;
+      el.summarySubtitle.textContent = `Toplam ${total} sözcükten ${answeredTotal} tanesi yanıtlandı.`;
+
+      // Grup yarışı kazananı
+      if (state.teamMode) {
+        el.winnerBanner.classList.add("visible");
+        const sA = state.teamScores.A;
+        const sB = state.teamScores.B;
+        if (sA > sB) {
+          el.winnerBanner.innerHTML = `🏆 Kazanan: GRUP A (${sA} - ${sB})`;
+        } else if (sB > sA) {
+          el.winnerBanner.innerHTML = `🏆 Kazanan: GRUP B (${sB} - ${sA})`;
+        } else {
+          el.winnerBanner.innerHTML = `🤝 Dostluk Kazandı! Berabere (${sA} - ${sB})`;
+        }
+      } else {
+        el.winnerBanner.classList.remove("visible");
+      }
+
+      // Yanlış yapılan veya boş bırakılan sözcükler listesi
+      el.mistakesGrid.innerHTML = "";
+      const strictlyWrong = state.deck.filter((item) => state.answers[item.id] && !state.answers[item.id].isCorrect);
+
+      if (strictlyWrong.length === 0) {
+        el.mistakesHeading.textContent = "Harika! Hiç yanlış yapılan sözcük yok.";
+        el.btnRetryWrong.style.display = "none";
+        const congrats = document.createElement("div");
+        congrats.style.cssText = "padding: 20px; border-radius: 16px; background: var(--emerald-soft); color: var(--emerald-text); font-weight: 800; font-size: 1.15rem;";
+        congrats.textContent = "Sınıf tüm yanıtlanan sözcüklerde %100 doğruluk sağladı!";
+        el.mistakesGrid.appendChild(congrats);
+      } else {
+        el.mistakesHeading.textContent = `Yanlış Yapılan Sözcükler ve Doğru Anlamları (${strictlyWrong.length})`;
+        el.btnRetryWrong.style.display = "inline-flex";
+        strictlyWrong.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "mistake-item";
+          card.innerHTML = `
+            <div class="mistake-word">${item.word}</div>
+            <div class="mistake-meaning">${item.correct}</div>
+          `;
+          el.mistakesGrid.appendChild(card);
+        });
+      }
+    }
+
+    function retryOnlyWrong() {
+      const strictlyWrong = state.deck.filter((item) => state.answers[item.id] && !state.answers[item.id].isCorrect);
+      if (strictlyWrong.length === 0) return;
+
+      const rawItems = strictlyWrong.map((d) => WORDS_DATA.find((w) => w.id === d.id));
+      state.deck = buildDeck(rawItems, true);
+      state.currentIndex = 0;
+      state.answers = {};
+      state.hintShown = false;
+      if (state.teamMode) {
+        state.teamScores = { A: 0, B: 0 };
+        state.currentTeam = "A";
+      }
+      showQuizStage();
+      renderCurrentCard();
+    }
+
+    /* ==========================================================================
+       30 KELİME LİSTESİ MODALI
+       ========================================================================== */
+    function openWordListModal() {
+      el.wordJumpGrid.innerHTML = "";
+      state.deck.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "word-jump-btn";
+        if (idx === state.currentIndex && !state.inSummary) btn.classList.add("current");
+
+        const ans = state.answers[item.id];
+        let statusBadge = "";
+        if (ans) {
+          if (ans.isCorrect) {
+            btn.classList.add("answered-ok");
+            statusBadge = `<span style="color:var(--emerald)">✓</span>`;
+          } else {
+            btn.classList.add("answered-fail");
+            statusBadge = `<span style="color:var(--coral)">✕</span>`;
+          }
+        }
+
+        btn.innerHTML = `
+          <span><span class="jump-num">${idx + 1}.</span>${item.word}</span>
+          ${statusBadge}
+        `;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          closeWordListModal();
+          showQuizStage();
+          renderCurrentCard();
+        });
+        el.wordJumpGrid.appendChild(btn);
+      });
+      el.wordListModal.classList.add("open");
+    }
+
+    function closeWordListModal() {
+      el.wordListModal.classList.remove("open");
+    }
+
+    /* ==========================================================================
+       ARAÇ ÇUBUĞU VE KISAYOL BAĞLANTILARI
+       ========================================================================== */
+    el.optionA.addEventListener("click", () => handleSelectOption(0));
+    el.optionB.addEventListener("click", () => handleSelectOption(1));
+    el.btnHint.addEventListener("click", toggleHint);
+    el.btnNext.addEventListener("click", goNext);
+    el.btnPrev.addEventListener("click", goPrev);
+
+    el.categorySelect.addEventListener("change", (e) => {
+      loadCategoryDeck(e.target.value, false);
+    });
+
+    el.btnShuffle.addEventListener("click", () => {
+      loadCategoryDeck(el.categorySelect.value, true);
+    });
+
+    el.btnTeamMode.addEventListener("click", () => {
+      state.teamMode = !state.teamMode;
+      el.btnTeamMode.classList.toggle("active-toggle", state.teamMode);
+      el.teamScoreboard.classList.toggle("active", state.teamMode);
+      updateCountersUI();
+    });
+
+    // Öğretmen isterse grup sırasına dokunarak manuel sıra değiştirebilir
+    el.teamABadge.addEventListener("click", () => {
+      state.currentTeam = "A";
+      updateCountersUI();
+    });
+    el.teamBBadge.addEventListener("click", () => {
+      state.currentTeam = "B";
+      updateCountersUI();
+    });
+
+    el.btnSound.addEventListener("click", () => {
+      sound.enabled = !sound.enabled;
+      el.btnSound.classList.toggle("active-toggle", sound.enabled);
+      el.iconSoundOn.style.display = sound.enabled ? "block" : "none";
+      el.iconSoundOff.style.display = sound.enabled ? "none" : "block";
+    });
+
+    el.btnTheme.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      el.iconSun.style.display = next === "dark" ? "block" : "none";
+      el.iconMoon.style.display = next === "light" ? "block" : "none";
+    });
+
+    el.btnFullscreen.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    el.btnWordList.addEventListener("click", openWordListModal);
+    el.btnCloseModal.addEventListener("click", closeWordListModal);
+    el.wordListModal.addEventListener("click", (e) => {
+      if (e.target === el.wordListModal) closeWordListModal();
+    });
+
+    el.btnRetryWrong.addEventListener("click", retryOnlyWrong);
+    el.btnRestartAll.addEventListener("click", () => {
+      el.categorySelect.value = "all";
+      loadCategoryDeck("all", true);
+    });
+
+    // Klavye & Akıllı Tahta Kumandası Desteği
+    window.addEventListener("keydown", (e) => {
+      if (el.wordListModal.classList.contains("open")) {
+        if (e.key === "Escape") closeWordListModal();
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === "a" || key === "1") {
+        handleSelectOption(0);
+      } else if (key === "b" || key === "2") {
+        handleSelectOption(1);
+      } else if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      } else if (key === "i" || key === "ı") {
+        toggleHint();
+      }
+    });
+
+    // İlk yükleme
+    loadCategoryDeck("all", false);
+  </script>
+</body>
+</html>
